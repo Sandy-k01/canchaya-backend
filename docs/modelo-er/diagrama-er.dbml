@@ -1,0 +1,90 @@
+// Modelo ER de CanchaYa - fuente para https://dbdiagram.io (notación crow's foot)
+
+Table roles {
+  id BIGINT [pk]
+  nombre VARCHAR(30) [not null, unique]
+  descripcion VARCHAR(150)
+  created_at TIMESTAMP(0) [not null]
+  updated_at TIMESTAMP(0) [not null]
+  Note: 'Catálogo de roles de usuario (administrador, cliente).'
+}
+
+Table deportes {
+  id BIGINT [pk]
+  nombre VARCHAR(50) [not null, unique]
+  descripcion VARCHAR(200)
+  estado VARCHAR(10) [not null]
+  created_at TIMESTAMP(0) [not null]
+  updated_at TIMESTAMP(0) [not null]
+  Note: 'Catálogo de deportes que se practican en el complejo (fútbol, básquet, tenis).'
+}
+
+Table users {
+  id BIGINT [pk]
+  nombre VARCHAR(100) [not null]
+  email VARCHAR(150) [not null, unique]
+  telefono VARCHAR(20)
+  password VARCHAR(255) [not null]
+  rol_id BIGINT [not null]
+  estado VARCHAR(10) [not null]
+  remember_token VARCHAR(100)
+  created_at TIMESTAMP(0) [not null]
+  updated_at TIMESTAMP(0) [not null]
+  Note: 'Usuarios del sistema: administradores y clientes (tabla estándar de Laravel).'
+}
+
+Table canchas {
+  id BIGINT [pk]
+  nombre VARCHAR(60) [not null, unique]
+  deporte_id BIGINT [not null]
+  superficie VARCHAR(40) [not null]
+  capacidad_jugadores SMALLINT [not null]
+  precio_hora NUMERIC(8,2) [not null]
+  estado VARCHAR(15) [not null]
+  created_by BIGINT
+  updated_by BIGINT
+  created_at TIMESTAMP(0) [not null]
+  updated_at TIMESTAMP(0) [not null]
+  Note: 'Canchas del complejo. Cada cancha pertenece a un solo deporte; no se eliminan, se inactivan (RN-13).'
+}
+
+Table horarios_cancha {
+  id BIGINT [pk]
+  cancha_id BIGINT [not null]
+  dia_semana SMALLINT [not null, note: '1=lunes ... 7=domingo (ISO)']
+  hora_apertura TIME(0) [not null]
+  hora_cierre TIME(0) [not null]
+  created_by BIGINT
+  updated_by BIGINT
+  created_at TIMESTAMP(0) [not null]
+  updated_at TIMESTAMP(0) [not null]
+  Note: 'Horario de atención de cada cancha por día de la semana. Sin fila para un día = cancha cerrada ese día (RN-05).'
+}
+
+Table reservas {
+  id BIGINT [pk]
+  user_id BIGINT [not null]
+  cancha_id BIGINT [not null]
+  fecha DATE [not null]
+  hora_inicio TIME(0) [not null]
+  hora_fin TIME(0) [not null]
+  monto NUMERIC(8,2) [not null]
+  estado VARCHAR(12) [not null]
+  cancelada_at TIMESTAMP(0)
+  motivo_cancelacion VARCHAR(255)
+  cancelada_por BIGINT
+  created_at TIMESTAMP(0) [not null]
+  updated_at TIMESTAMP(0) [not null]
+  Note: 'Reservas de canchas hechas por los clientes. Guarda el monto vigente al reservar.'
+}
+
+Ref: users.rol_id > roles.id
+Ref: canchas.deporte_id > deportes.id
+Ref: horarios_cancha.cancha_id > canchas.id
+Ref: reservas.user_id > users.id
+Ref: reservas.cancha_id > canchas.id
+Ref: reservas.cancelada_por > users.id
+Ref: canchas.created_by > users.id
+Ref: canchas.updated_by > users.id
+Ref: horarios_cancha.created_by > users.id
+Ref: horarios_cancha.updated_by > users.id
