@@ -1,5 +1,9 @@
 <?php
 
+// OPCIONAL (no probado en PHP): copiar a database/seeders/DatabaseSeeder.php y ejecutar
+// php artisan db:seed. Carga las 6 canchas del complejo en la aplicación de la etapa 1.
+// Se puede repetir sin duplicar datos.
+
 namespace Database\Seeders;
 
 use App\Models\Cancha;
@@ -11,22 +15,33 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::create([
+        User::updateOrCreate(['email' => 'admin@canchaya.com'], [
             'name' => 'Administrador',
-            'email' => 'admin@canchaya.com',
             'rol' => 'admin',
             'password' => Hash::make('admin12345'),
         ]);
 
-        User::create([
+        User::updateOrCreate(['email' => 'ana@correo.com'], [
             'name' => 'Ana Quispe',
-            'email' => 'ana@correo.com',
             'telefono' => '70000000',
             'rol' => 'cliente',
             'password' => Hash::make('cliente12345'),
         ]);
 
-        Cancha::create(['nombre' => 'Cancha 1', 'deporte' => 'Fútbol', 'precio_hora' => 120, 'estado' => 'activa']);
-        Cancha::create(['nombre' => 'Cancha 2', 'deporte' => 'Básquet', 'precio_hora' => 90, 'estado' => 'activa']);
+        // Las 2 canchas genéricas de la etapa 1 se reemplazan por las 6 canchas del complejo.
+        Cancha::whereIn('nombre', ['Cancha 1', 'Cancha 2'])->delete();
+
+        $canchas = [
+            ['Fútbol 1', 'Fútbol', 120], ['Fútbol 2', 'Fútbol', 120],
+            ['Básquet 1', 'Básquet', 90], ['Básquet 2', 'Básquet', 90],
+            ['Tenis 1', 'Tenis', 70],     ['Tenis 2', 'Tenis', 70],
+        ];
+
+        foreach ($canchas as [$nombre, $deporte, $precio]) {
+            Cancha::updateOrCreate(
+                ['nombre' => $nombre],
+                ['deporte' => $deporte, 'precio_hora' => $precio, 'estado' => 'activa']
+            );
+        }
     }
 }
