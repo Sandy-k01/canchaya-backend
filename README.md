@@ -1,7 +1,7 @@
 # CanchaYa — Sistema de reserva de canchas deportivas
 
 **Taller de Sistemas III — Universidad Boliviana de Informática, Sub Sede La Paz**
-**Estudiante:** [Nombre completo]
+**Estudiante:** Silva Choque Samdra
 
 Sistema para reservar las canchas de un complejo deportivo: **6 canchas (2 de fútbol, 2 de básquet y 2 de tenis)**, cada una con su horario por día de la semana.
 
