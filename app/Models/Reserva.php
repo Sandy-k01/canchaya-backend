@@ -78,6 +78,9 @@ class Reserva extends Model
             'fase' => $fase,
             'cancelable' => $cancelable,
             'motivo_cancelacion' => $this->motivo_cancelacion,
+            'cancelada_por_rol' => ($this->estado === 'cancelada' && $this->cancelada_por)
+                ? ((int) $this->cancelada_por === (int) $this->user_id ? 'cliente' : 'administrador')
+                : null,
             'cancha' => $this->cancha ? [
                 'id' => $this->cancha->id,
                 'nombre' => $this->cancha->nombre,

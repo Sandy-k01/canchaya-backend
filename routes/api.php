@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CanchaController;
+use App\Http\Controllers\Api\ClienteController;
 use App\Http\Controllers\Api\DisponibilidadController;
 use App\Http\Controllers\Api\ReporteController;
 use App\Http\Controllers\Api\ReservaController;
@@ -21,6 +22,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/canchas', [CanchaController::class, 'store']);
     Route::put('/canchas/{cancha}', [CanchaController::class, 'update']);
     Route::put('/canchas/{cancha}/horarios', [CanchaController::class, 'horarios']);
+
+    // Clientes (el administrador reserva a su nombre)
+    Route::get('/clientes', [ClienteController::class, 'index']);
 
     // Disponibilidad y reservas
     Route::get('/disponibilidad', [DisponibilidadController::class, 'index']);

@@ -1,48 +1,34 @@
-# CanchaYa, backend: cambios de la entrega final
+# CanchaYa, backend: cambios del proyecto final
 
-## Qué se agregó
-- **Reservas** (RF-08, RF-09, RF-10, RF-11): reservar, ver mis reservas, cancelar, y ver las reservas de un día (administrador).
-- **Disponibilidad** (RF-07): `GET /api/disponibilidad?fecha=AAAA-MM-DD` entrega, hora por hora, qué está libre u ocupado.
-- **Canchas**: crear, editar y cambiar el estado (activa, mantenimiento, inactiva) y definir el horario semanal.
-- **Reporte de ocupación** (RF-12): `GET /api/reportes/ocupacion?desde=&hasta=`.
-- **Reglas de negocio** en un solo lugar: `app/Support/Reglas.php` (solapes, horarios, cancelación a 2 horas, monto).
+## Qué se agregó (observaciones del docente)
+1. **Buscador de reservas**: `GET /api/reservas` acepta `fecha` o `desde`/`hasta`, `deporte` (tipo de cancha), `cancha_id`, `estado` y, para el administrador, `cliente` (nombre o correo).
+2. **Reportes por rango de fechas**: `GET /api/reservas` (detalle) y `GET /api/reportes/ocupacion` aceptan rango, tipo de cancha y cancha. El PDF se genera en el frontend.
+3. **Motivo al cancelar**: `POST /api/reservas/{id}/cancelar` exige `motivo` (mínimo 3 caracteres) al cliente y al administrador. La reserva muestra quién canceló y por qué.
+4. **El administrador reserva**: `POST /api/reservas` recibe `user_id` cuando reserva el administrador (el cliente que hace la reserva). Se aplican las mismas reglas. Nuevo `GET /api/clientes?buscar=` para elegir al cliente.
+5. **Imágenes de las canchas**: las canchas tienen `ambiente` (aire_libre o cubierta), `descripcion` e `imagen`. Fútbol 1, Básquet 1 y Tenis 1 son al aire libre; Fútbol 2, Básquet 2 y Tenis 2 son cubiertas (de salón).
 
-## Endpoints
-| Método | Ruta | Quién |
-|---|---|---|
-| GET | /api/canchas, /api/canchas/{id} | todos |
-| POST, PUT | /api/canchas, /api/canchas/{id} | administrador |
-| PUT | /api/canchas/{id}/horarios | administrador |
-| GET | /api/disponibilidad | todos |
-| GET | /api/reservas | cliente: las suyas; administrador: las de un día (`?fecha=`) |
-| POST | /api/reservas | cliente |
-| POST | /api/reservas/{id}/cancelar | cliente (suyas, hasta 2 h antes); administrador (hasta el inicio, con motivo) |
-| GET | /api/reportes/ocupacion | administrador |
-
-## Reglas implementadas
-RN-04 nombre único y precio mayor que 0 · RN-05 horario por cancha y día · RN-06 reservas de 1 o 2 horas en hora exacta ·
-RN-07 sin solapes (con bloqueo de la cancha y el índice único como respaldo) · RN-08 solo canchas activas ·
-RN-09 no reservar en el pasado · RN-10 máximo 3 reservas próximas por cliente · RN-11 cancelación (cliente 2 h antes, administrador hasta el inicio) ·
-RN-12 monto = precio por hora x horas · RN-13 y RN-15 no se cambia estado u horario si hay reservas futuras afectadas ·
-RN-14 el cliente solo ve y cancela las suyas · RN-17 solo el administrador gestiona · RN-18 se guarda quién canceló, cuándo y por qué.
-La hora de referencia es la de La Paz (`America/La_Paz`).
+## Seguridad: contraseñas fuera del código
+- El seeder ya **no tiene contraseñas**. Las lee de `SEED_ADMIN_PASSWORD` y `SEED_CLIENT_PASSWORD` (archivo `.env`, que no se sube). Si no existen, genera contraseñas al azar y las muestra en la consola.
+- `.env.example` incluye esas dos variables **vacías**.
 
 ## Cómo aplicarlo
-1. Haz una copia de tu carpeta `canchaya`.
-2. Descomprime este zip **sobre** la carpeta `canchaya` (reemplaza los archivos del mismo nombre).
-3. En la carpeta del backend:
+1. Copia de seguridad de la carpeta `canchaya`.
+2. Descomprime este zip sobre `canchaya` (reemplaza los archivos del mismo nombre).
+3. En tu `.env` (no en `.env.example`) agrega dos líneas con contraseñas nuevas que elijas tú:
+   ```
+   SEED_ADMIN_PASSWORD=...
+   SEED_CLIENT_PASSWORD=...
+   ```
+4. En la carpeta del backend:
    ```
    php artisan migrate
-   php artisan db:seed
+   php artisan migrate:fresh --seed
    php artisan serve
    ```
-   `migrate` solo agrega tablas y columnas; no borra tus datos. `db:seed` carga las 6 canchas con sus horarios, 3 clientes y reservas de ejemplo.
-   Para empezar de cero (borra todo): `php artisan migrate:fresh --seed`.
-4. Cuentas de práctica: `admin@canchaya.com` / `admin12345` y `ana@correo.com` / `cliente12345`.
+   `migrate` agrega las columnas nuevas de las canchas. `migrate:fresh --seed` deja los datos de demostración con las contraseñas de tu `.env` (borra todo lo anterior).
 
-## Prueba rápida (para confirmar que todo corre en tu equipo)
-1. Entra como Ana, reserva Fútbol 1 de 19:00 a 21:00 de mañana: debe confirmarse por Bs 240.
-2. Intenta reservar Fútbol 1 a las 20:00 de ese día: debe rechazarse por solape.
-3. Reserva hasta llegar a 3 reservas próximas; la cuarta debe rechazarse.
-4. Cancela una reserva: debe quedar libre en el tablero.
-5. Como administrador, cancela una reserva con motivo y abre Ocupación: debe verse el porcentaje por cancha.
+## Prueba rápida
+1. Entra como cliente: en **Mis reservas** cancela una; el motivo es obligatorio.
+2. Entra como administrador: en **Disponibilidad** toca una hora libre, elige un cliente y confirma.
+3. En **Reservas** busca por cliente y por rango de fechas, y exporta el PDF.
+4. En **Canchas** revisa que cada una muestre su imagen y si es al aire libre o cubierta.

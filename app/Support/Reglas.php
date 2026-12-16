@@ -90,6 +90,12 @@ class Reglas
         return round($precioHora * $horas, 2);
     }
 
+    /** Patrón LIKE en minúsculas para buscar texto sin que % y _ del usuario actúen como comodines. */
+    public static function patronBusqueda(string $texto): string
+    {
+        return '%'.addcslashes(mb_strtolower(trim($texto)), '\\%_').'%';
+    }
+
     public static function horaTexto(int $hora): string
     {
         return sprintf('%02d:00', $hora);

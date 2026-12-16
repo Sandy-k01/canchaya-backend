@@ -23,6 +23,8 @@ class ReporteController extends Controller
         $data = $request->validate([
             'desde' => ['nullable', 'date_format:Y-m-d'],
             'hasta' => ['nullable', 'date_format:Y-m-d'],
+            'deporte' => ['nullable', 'string', 'max:50'],
+            'cancha_id' => ['nullable', 'integer'],
         ]);
 
         $hoy = Reglas::ahora()->setTime(0, 0);
@@ -40,8 +42,12 @@ class ReporteController extends Controller
             $this->rechazar('hasta', 'El rango máximo es de 3 meses.');
         }
 
-        $canchas = Cancha::with('horarios')->activas()->orderBy('id')->get();
+        $canchas = Cancha::with('horarios')->activas()
+            ->when($data['deporte'] ?? null, fn ($q, $deporte) => $q->where('deporte', $deporte))
+            ->when($data['cancha_id'] ?? null, fn ($q, $id) => $q->where('id', $id))
+            ->orderBy('id')->get();
         $reservas = Reserva::confirmadas()
+            ->whereIn('cancha_id', $canchas->pluck('id')->all())
             ->whereBetween('fecha', [$desde->format('Y-m-d'), $hasta->format('Y-m-d')])
             ->get()
             ->groupBy('cancha_id');

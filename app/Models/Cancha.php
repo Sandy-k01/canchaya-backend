@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Cancha extends Model
 {
-    protected $fillable = ['nombre', 'deporte', 'superficie', 'capacidad', 'precio_hora', 'estado'];
+    protected $fillable = ['nombre', 'deporte', 'superficie', 'capacidad', 'precio_hora', 'estado', 'ambiente', 'descripcion', 'imagen'];
 
     public function reservas()
     {
@@ -34,6 +34,9 @@ class Cancha extends Model
             'capacidad' => $this->capacidad,
             'precio_hora' => (float) $this->precio_hora,
             'estado' => $this->estado,
+            'ambiente' => $this->ambiente ?? 'aire_libre',
+            'descripcion' => $this->descripcion,
+            'imagen' => $this->imagen,
         ];
 
         if ($conHorarios) {

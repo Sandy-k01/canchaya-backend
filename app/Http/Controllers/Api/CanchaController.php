@@ -124,6 +124,10 @@ class CanchaController extends Controller
             'capacidad' => ['nullable', 'integer', 'between:1,100'],
             'precio_hora' => ['required', 'numeric', 'gt:0', 'max:99999'], // RN-04
             'estado' => ['required', Rule::in(['activa', 'mantenimiento', 'inactiva'])],
+            'ambiente' => ['sometimes', Rule::in(['aire_libre', 'cubierta'])],
+            'descripcion' => ['nullable', 'string', 'max:500'],
+            // ruta del sitio (/canchas/futbol-1.svg) o dirección completa de una imagen
+            'imagen' => ['nullable', 'string', 'max:255', 'regex:/^(https?:\/\/|\/)\S+$/'],
         ];
     }
 }
