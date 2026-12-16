@@ -10,44 +10,54 @@ use App\Support\Reglas;
 use DateTimeImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 /**
  * Datos de demostración de CanchaYa: usuarios, las 6 canchas con su horario semanal
  * y algunas reservas en los próximos días. Se puede repetir sin duplicar canchas ni usuarios.
  *   php artisan db:seed
  * Para empezar de cero (borra todo):  php artisan migrate:fresh --seed
+ *
+ * Las contraseñas NO están en el código: se leen de SEED_ADMIN_PASSWORD y SEED_CLIENT_PASSWORD
+ * (archivo .env, que no se sube al repositorio). Si no están definidas, se generan al azar y se
+ * muestran en la consola una sola vez.
  */
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Contraseñas de práctica (solo para demostración)
-        $admin = $this->usuario('admin@canchaya.com', 'Administrador', 'admin', 'admin12345');
-        $ana = $this->usuario('ana@correo.com', 'Ana Quispe', 'cliente', 'cliente12345', '70000000');
-        $carlos = $this->usuario('carlos@correo.com', 'Carlos Mamani', 'cliente', 'cliente12345', '71111111');
-        $lucia = $this->usuario('lucia@correo.com', 'Lucía Flores', 'cliente', 'cliente12345', '72222222');
+        $claveAdmin = $this->clave('SEED_ADMIN_PASSWORD', 'administrador');
+        $claveCliente = $this->clave('SEED_CLIENT_PASSWORD', 'clientes');
+
+        $this->usuario('admin@canchaya.com', 'Administrador', 'admin', $claveAdmin);
+        $ana = $this->usuario('ana@correo.com', 'Ana Quispe', 'cliente', $claveCliente, '70000000');
+        $carlos = $this->usuario('carlos@correo.com', 'Carlos Mamani', 'cliente', $claveCliente, '71111111');
+        $lucia = $this->usuario('lucia@correo.com', 'Lucía Flores', 'cliente', $claveCliente, '72222222');
 
         // Las 2 canchas genéricas de la etapa 1 se reemplazan por las 6 canchas del complejo
         Cancha::whereIn('nombre', ['Cancha 1', 'Cancha 2'])->doesntHave('reservas')->delete();
 
-        // nombre, deporte, superficie, jugadores, precio por hora, horario entre semana, fin de semana, cierra el lunes
+        // nombre, deporte, superficie, jugadores, precio, ambiente, descripción, imagen, horario entre semana, fin de semana, cierra el lunes
         $canchas = [
-            ['Fútbol 1', 'Fútbol', 'Césped sintético', 14, 120, [14, 23], [8, 23], false],
-            ['Fútbol 2', 'Fútbol', 'Césped sintético', 14, 120, [14, 23], [8, 23], false],
-            ['Básquet 1', 'Básquet', 'Cemento pulido', 10, 90, [15, 22], [9, 21], false],
-            ['Básquet 2', 'Básquet', 'Cemento pulido', 10, 90, [15, 22], [9, 21], true],
-            ['Tenis 1', 'Tenis', 'Arcilla', 4, 70, [7, 19], [7, 19], false],
-            ['Tenis 2', 'Tenis', 'Arcilla', 4, 70, [7, 19], [7, 19], false],
+            ['Fútbol 1', 'Fútbol', 'Césped sintético', 14, 120, 'aire_libre', 'Cancha de fútbol de césped sintético, al aire libre.', '/canchas/futbol-1.svg', [14, 23], [8, 23], false],
+            ['Fútbol 2', 'Fútbol', 'Piso de salón', 14, 120, 'cubierta', 'Cancha de fútbol de salón, cubierta: se juega sin depender del clima.', '/canchas/futbol-2.svg', [14, 23], [8, 23], false],
+            ['Básquet 1', 'Básquet', 'Cemento pulido', 10, 90, 'aire_libre', 'Cancha de básquet de cemento pulido, al aire libre.', '/canchas/basquet-1.svg', [15, 22], [9, 21], false],
+            ['Básquet 2', 'Básquet', 'Parquet', 10, 90, 'cubierta', 'Cancha de básquet en salón cubierto, con piso de parquet.', '/canchas/basquet-2.svg', [15, 22], [9, 21], true],
+            ['Tenis 1', 'Tenis', 'Arcilla', 4, 70, 'aire_libre', 'Cancha de tenis de arcilla, al aire libre.', '/canchas/tenis-1.svg', [7, 19], [7, 19], false],
+            ['Tenis 2', 'Tenis', 'Arcilla', 4, 70, 'cubierta', 'Cancha de tenis de arcilla, bajo techo.', '/canchas/tenis-2.svg', [7, 19], [7, 19], false],
         ];
 
         $porNombre = [];
-        foreach ($canchas as [$nombre, $deporte, $superficie, $jugadores, $precio, $semana, $finde, $cierraLunes]) {
+        foreach ($canchas as [$nombre, $deporte, $superficie, $jugadores, $precio, $ambiente, $descripcion, $imagen, $semana, $finde, $cierraLunes]) {
             $cancha = Cancha::updateOrCreate(['nombre' => $nombre], [
                 'deporte' => $deporte,
                 'superficie' => $superficie,
                 'capacidad' => $jugadores,
                 'precio_hora' => $precio,
                 'estado' => 'activa',
+                'ambiente' => $ambiente,
+                'descripcion' => $descripcion,
+                'imagen' => $imagen,
             ]);
 
             for ($dia = 1; $dia <= 7; $dia++) {
@@ -80,6 +90,20 @@ class DatabaseSeeder extends Seeder
         foreach ($demo as [$usuario, $dias, $nombre, $hora, $duracion]) {
             $this->reservar($usuario, $porNombre[$nombre], $hoy->modify("+{$dias} days"), $hora, $duracion);
         }
+    }
+
+    /** Lee la contraseña del .env; si no existe, genera una al azar y la muestra una vez. */
+    private function clave(string $variable, string $quien): string
+    {
+        $valor = env($variable);
+        if ($valor) {
+            return $valor;
+        }
+
+        $valor = Str::password(14, true, true, false);
+        $this->command?->warn("Contraseña generada para {$quien}: {$valor}  (para fijarla, define {$variable} en .env)");
+
+        return $valor;
     }
 
     private function usuario(string $email, string $nombre, string $rol, string $clave, ?string $telefono = null): User

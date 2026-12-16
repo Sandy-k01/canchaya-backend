@@ -18,14 +18,14 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(['email' => 'admin@canchaya.com'], [
             'name' => 'Administrador',
             'rol' => 'admin',
-            'password' => Hash::make('admin12345'),
+            'password' => Hash::make('CAMBIAR_CLAVE_ADMIN'),
         ]);
 
         User::updateOrCreate(['email' => 'ana@correo.com'], [
             'name' => 'Ana Quispe',
             'telefono' => '70000000',
             'rol' => 'cliente',
-            'password' => Hash::make('cliente12345'),
+            'password' => Hash::make('CAMBIAR_CLAVE_CLIENTE'),
         ]);
 
         // Las 2 canchas genéricas de la etapa 1 se reemplazan por las 6 canchas del complejo.

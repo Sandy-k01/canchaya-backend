@@ -1,7 +1,7 @@
 -- =====================================================================
 -- CanchaYa - Datos de prueba (seed). Ejecutar DESPUES de schema.sql.
 -- Complejo con 6 canchas: 2 de futbol, 2 de basquet y 2 de tenis.
--- Contrasenas de practica (hash bcrypt): admin12345 / cliente12345.
+-- Contrasenas de practica (hash bcrypt): CAMBIAR_CLAVE_ADMIN / CAMBIAR_CLAVE_CLIENTE.
 -- =====================================================================
 
 INSERT INTO roles (id, nombre, descripcion) VALUES
@@ -14,13 +14,13 @@ INSERT INTO deportes (id, nombre, descripcion) VALUES
     (3, 'Tenis',  'Tenis en cancha de arcilla');
 
 INSERT INTO users (id, nombre, email, telefono, password, rol_id) VALUES
-    (1, 'Administrador CanchaYa', 'admin@canchaya.com',        '22000000', '$2y$12$pFNFpRozCXq7arPRvqOVk.0stnhHikM7pfYH8fdHldSBL96zUE9Gi', 1),
-    (2, 'Ana Quispe',      'ana.quispe@correo.com',      '70123456', '$2y$12$RlGsuViDz16Jpkn62UtnXuzqBrhUsJsORNCZ2DPOCTge0DfmDPtQK', 2),
-    (3, 'Luis Mamani',     'luis.mamani@correo.com',     '71234567', '$2y$12$RlGsuViDz16Jpkn62UtnXuzqBrhUsJsORNCZ2DPOCTge0DfmDPtQK', 2),
-    (4, 'Carla Flores',    'carla.flores@correo.com',    '72345678', '$2y$12$RlGsuViDz16Jpkn62UtnXuzqBrhUsJsORNCZ2DPOCTge0DfmDPtQK', 2),
-    (5, 'Diego Choque',    'diego.choque@correo.com',    '73456789', '$2y$12$RlGsuViDz16Jpkn62UtnXuzqBrhUsJsORNCZ2DPOCTge0DfmDPtQK', 2),
-    (6, 'Marcela Condori', 'marcela.condori@correo.com', '74567890', '$2y$12$RlGsuViDz16Jpkn62UtnXuzqBrhUsJsORNCZ2DPOCTge0DfmDPtQK', 2),
-    (7, 'Jorge Villca',    'jorge.villca@correo.com',    '75678901', '$2y$12$RlGsuViDz16Jpkn62UtnXuzqBrhUsJsORNCZ2DPOCTge0DfmDPtQK', 2);
+    (1, 'Administrador CanchaYa', 'admin@canchaya.com',        '22000000', 'HASH_FALSO', 1),
+    (2, 'Ana Quispe',      'ana.quispe@correo.com',      '70123456', 'HASH_FALSO', 2),
+    (3, 'Luis Mamani',     'luis.mamani@correo.com',     '71234567', 'HASH_FALSO', 2),
+    (4, 'Carla Flores',    'carla.flores@correo.com',    '72345678', 'HASH_FALSO', 2),
+    (5, 'Diego Choque',    'diego.choque@correo.com',    '73456789', 'HASH_FALSO', 2),
+    (6, 'Marcela Condori', 'marcela.condori@correo.com', '74567890', 'HASH_FALSO', 2),
+    (7, 'Jorge Villca',    'jorge.villca@correo.com',    '75678901', 'HASH_FALSO', 2);
 
 INSERT INTO canchas (id, nombre, deporte_id, superficie, capacidad_jugadores, precio_hora, created_by, updated_by) VALUES
     (1, 'Fútbol 1', 1, 'Césped sintético', 14, 120.00, 1, 1),

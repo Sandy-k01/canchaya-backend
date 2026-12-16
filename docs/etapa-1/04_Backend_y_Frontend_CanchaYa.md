@@ -72,7 +72,7 @@ use Illuminate\Support\Facades\Hash;
 
 public function run(): void
 {
-    User::create(['name'=>'Administrador','email'=>'admin@canchaya.com','rol'=>'admin','password'=>Hash::make('admin12345')]);
+    User::create(['name'=>'Administrador','email'=>'admin@canchaya.com','rol'=>'admin','password'=>Hash::make('CAMBIAR_CLAVE_ADMIN')]);
     Cancha::create(['nombre'=>'Cancha 1','deporte'=>'Fútbol','precio_hora'=>120,'estado'=>'activa']);
     Cancha::create(['nombre'=>'Cancha 2','deporte'=>'Básquet','precio_hora'=>90,'estado'=>'activa']);
 }
@@ -126,7 +126,7 @@ Menú lateral sugerido por rol:
 ## B.3 Login conectado a Laravel (implementado)
 Del paquete `CanchaYa_Backend_Frontend_Login.zip` se copia la carpeta `frontend/src` sobre `C:\Proyectos\quasar-admin\src`:
 `utils/api.js` (peticiones con token), `stores/auth.js` (sesión), `pages/Login-1.vue` (login real), `pages/Canchas.vue` (lista desde la API), `router/routes.js` y `router/index.js` (rutas protegidas) y `layouts/MainLayout.vue` (menú Canchas y Cerrar sesión).
-Prueba: encender `php artisan serve` y `npm run dev`, abrir `http://localhost:9000` e ingresar con `admin@canchaya.com` / `admin12345`.
+Prueba: encender `php artisan serve` y `npm run dev`, abrir `http://localhost:9000` e ingresar con `admin@canchaya.com` / `CAMBIAR_CLAVE_ADMIN`.
 Estado: login, rutas protegidas, cierre de sesión y lista de canchas implementados; registro en pantalla, gestión de canchas y reservas, pendientes.
 
 ---

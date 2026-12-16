@@ -43,13 +43,13 @@ Característica: Registro e inicio de sesión de usuarios
   # ---------------- HU-02 Iniciar sesión ----------------
   @HU-02 @RF-02 @camino-feliz
   Escenario: Inicio de sesión del administrador
-    Dado que existe el administrador "admin@canchaya.com" con la contraseña "admin12345"
+    Dado que existe el administrador "admin@canchaya.com" con la contraseña "CAMBIAR_CLAVE_ADMIN"
     Cuando inicia sesión con esas credenciales
     Entonces accede al panel de administración
 
   @HU-02 @RF-02 @camino-feliz
   Escenario: Inicio de sesión de un cliente
-    Dado que existe el cliente "ana.quispe@correo.com" con la contraseña "cliente12345"
+    Dado que existe el cliente "ana.quispe@correo.com" con la contraseña "CAMBIAR_CLAVE_CLIENTE"
     Cuando inicia sesión con esas credenciales
     Entonces accede a la zona de clientes
 
@@ -62,7 +62,7 @@ Característica: Registro e inicio de sesión de usuarios
     Ejemplos:
       | correo                | contraseña  |
       | admin@canchaya.com    | incorrecta1 |
-      | noexiste@correo.com   | admin12345  |
+      | noexiste@correo.com   | CAMBIAR_CLAVE_ADMIN  |
 
   @HU-02 @RF-02 @RN-03 @caso-limite
   Escenario: Bloqueo temporal tras 5 intentos fallidos
