@@ -1,9 +1,8 @@
-// Configuración de Cucumber.js (.cjs porque el proyecto Laravel usa "type": "module").
-// Los pasos aún no están implementados: los escenarios aparecen como "undefined".
+// Configuración de Cucumber.js (.cjs porque el proyecto usa "type": "module").
 module.exports = {
   default: {
     paths: ['features/**/*.feature'],
-    require: ['features/step_definitions/**/*.js'],
+    import: ['features/step_definitions/**/*.mjs'],
     language: 'es'
   }
 };
