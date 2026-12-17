@@ -6,7 +6,7 @@ on:
     inputs:
       cobertura_minima:
         description: Umbral de cobertura (%)
-        default: '70'
+        default: '100'
 permissions:
   contents: read
 
@@ -41,7 +41,7 @@ jobs:
           cp .env.example .env
           php artisan key:generate
       - name: Unitarias, integración y quality gate de cobertura
-        run: php artisan test --coverage --min=${{ github.event.inputs.cobertura_minima || '70' }}
+        run: php artisan test --coverage --min=${{ github.event.inputs.cobertura_minima || '100' }}
       - name: BDD HU-11
         env:
           DB_DATABASE: canchaya_bdd
