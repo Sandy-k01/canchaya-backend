@@ -217,12 +217,21 @@ class ReservaController extends Controller
             $this->rechazar('reserva', 'No se puede cancelar con menos de 2 horas de anticipación');
         }
 
-        $reserva->update([
-            'estado' => 'cancelada',
-            'cancelada_por' => $user->id,
-            'motivo_cancelacion' => trim($data['motivo']),
-            'cancelada_at' => now(),
-        ]);
+        $actualizadas = $reserva->newQuery()
+            ->whereKey($reserva->getKey())
+            ->where('estado', 'confirmada')
+            ->update([
+                'estado' => 'cancelada',
+                'cancelada_por' => $user->id,
+                'motivo_cancelacion' => trim($data['motivo']),
+                'cancelada_at' => now(),
+            ]);
+
+        if ($actualizadas === 0) {
+            $this->rechazar('reserva', 'La reserva ya está cancelada');
+        }
+
+        $reserva->refresh();
 
         return response()->json($reserva->load('cancha')->paraApi($user));
     }
