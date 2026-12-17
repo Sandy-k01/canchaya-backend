@@ -1,0 +1,391 @@
+openapi: 3.0.3
+info:
+  title: CanchaYa API
+  version: 1.0.0
+servers:
+- url: http://127.0.0.1:8000/api
+security:
+- bearer: []
+paths:
+  /register:
+    post:
+      summary: Registrar cliente
+      responses:
+        '201':
+          description: Correcto
+        '422':
+          description: Datos inválidos o regla incumplida
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - email
+              - password
+              - password_confirmation
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+                  minLength: 8
+                password_confirmation:
+                  type: string
+                telefono:
+                  type: string
+  /login:
+    post:
+      summary: Iniciar sesión
+      responses:
+        '200':
+          description: Correcto
+        '422':
+          description: Datos inválidos o regla incumplida
+        '429':
+          description: Demasiados intentos
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - password
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+  /me:
+    get:
+      summary: Usuario actual
+      responses:
+        '200':
+          description: Correcto
+        '401':
+          description: Sin autenticación
+  /logout:
+    post:
+      summary: Cerrar sesión
+      responses:
+        '200':
+          description: Correcto
+        '401':
+          description: Sin autenticación
+  /canchas:
+    get:
+      summary: Listar canchas
+      responses:
+        '200':
+          description: Correcto
+        '401':
+          description: Sin autenticación
+    post:
+      summary: Crear cancha
+      responses:
+        '201':
+          description: Correcto
+        '401':
+          description: Sin autenticación
+        '422':
+          description: Datos inválidos o regla incumplida
+        '403':
+          description: Solo administrador
+      requestBody: &id002
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - nombre
+              - deporte
+              - precio_hora
+              - estado
+              properties:
+                nombre:
+                  type: string
+                deporte:
+                  type: string
+                precio_hora:
+                  type: number
+                estado:
+                  type: string
+                  enum:
+                  - activa
+                  - mantenimiento
+                  - inactiva
+                superficie:
+                  type: string
+                capacidad: &id001
+                  type: integer
+                ambiente:
+                  type: string
+                  enum:
+                  - aire_libre
+                  - cubierta
+                descripcion:
+                  type: string
+                imagen:
+                  type: string
+  /canchas/{cancha}:
+    get:
+      summary: Detalle
+      responses:
+        '200':
+          description: Correcto
+        '401':
+          description: Sin autenticación
+        '404':
+          description: No encontrado
+      parameters:
+      - name: cancha
+        in: path
+        required: true
+        schema: *id001
+    put:
+      summary: Actualizar cancha
+      responses:
+        '200':
+          description: Correcto
+        '401':
+          description: Sin autenticación
+        '422':
+          description: Datos inválidos o regla incumplida
+        '403':
+          description: Solo administrador
+        '404':
+          description: No encontrado
+      parameters:
+      - name: cancha
+        in: path
+        required: true
+        schema: *id001
+      requestBody: *id002
+  /canchas/{cancha}/horarios:
+    put:
+      summary: Definir horarios
+      responses:
+        '200':
+          description: Correcto
+        '401':
+          description: Sin autenticación
+        '422':
+          description: Datos inválidos o regla incumplida
+        '403':
+          description: Solo administrador
+        '404':
+          description: No encontrado
+      parameters:
+      - name: cancha
+        in: path
+        required: true
+        schema: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - horarios
+              properties:
+                horarios:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      dia_semana: *id001
+                      hora_apertura: &id003
+                        type: string
+                        example: '19:00'
+                      hora_cierre: *id003
+  /clientes:
+    get:
+      summary: Buscar clientes
+      responses:
+        '200':
+          description: Correcto
+        '401':
+          description: Sin autenticación
+        '422':
+          description: Datos inválidos o regla incumplida
+        '403':
+          description: Solo administrador
+      parameters:
+      - name: buscar
+        in: query
+        required: false
+        schema:
+          type: string
+  /disponibilidad:
+    get:
+      summary: Disponibilidad
+      responses:
+        '200':
+          description: Correcto
+        '401':
+          description: Sin autenticación
+        '422':
+          description: Datos inválidos o regla incumplida
+      parameters:
+      - name: fecha
+        in: query
+        required: true
+        schema: &id004
+          type: string
+          format: date
+      - name: deporte
+        in: query
+        required: false
+        schema:
+          type: string
+  /reservas:
+    get:
+      summary: Listar reservas
+      responses:
+        '200':
+          description: Correcto
+        '401':
+          description: Sin autenticación
+        '422':
+          description: Datos inválidos o regla incumplida
+      parameters:
+      - name: fecha
+        in: query
+        required: false
+        schema: *id004
+      - name: desde
+        in: query
+        required: false
+        schema: *id004
+      - name: hasta
+        in: query
+        required: false
+        schema: *id004
+      - name: deporte
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cancha_id
+        in: query
+        required: false
+        schema: *id001
+      - name: cliente
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - confirmada
+          - cancelada
+          - todas
+    post:
+      summary: Reservar (user_id solo admin)
+      responses:
+        '201':
+          description: Correcto
+        '401':
+          description: Sin autenticación
+        '422':
+          description: Datos inválidos o regla incumplida
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - cancha_id
+              - fecha
+              - hora_inicio
+              - duracion
+              properties:
+                cancha_id: *id001
+                fecha: *id004
+                hora_inicio: *id003
+                duracion:
+                  type: integer
+                  enum:
+                  - 1
+                  - 2
+                user_id: *id001
+  /reservas/{reserva}/cancelar:
+    post:
+      summary: Cancelar reserva
+      responses:
+        '200':
+          description: Correcto
+        '401':
+          description: Sin autenticación
+        '422':
+          description: Datos inválidos o regla incumplida
+        '404':
+          description: No encontrado
+      parameters:
+      - name: reserva
+        in: path
+        required: true
+        schema: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - motivo
+              properties:
+                motivo:
+                  type: string
+                  minLength: 3
+                  maxLength: 255
+  /reportes/ocupacion:
+    get:
+      summary: Reporte de ocupación
+      responses:
+        '200':
+          description: Correcto
+        '401':
+          description: Sin autenticación
+        '422':
+          description: Datos inválidos o regla incumplida
+        '403':
+          description: Solo administrador
+      parameters:
+      - name: desde
+        in: query
+        required: false
+        schema: *id004
+      - name: hasta
+        in: query
+        required: false
+        schema: *id004
+      - name: deporte
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cancha_id
+        in: query
+        required: false
+        schema: *id001
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
