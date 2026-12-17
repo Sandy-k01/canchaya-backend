@@ -9,7 +9,7 @@ index c7cf1fa..9244967 100644
 +
 +.env.bdd
 diff --git a/app/Http/Controllers/Api/ReservaController.php b/app/Http/Controllers/Api/ReservaController.php
-index 3fb3daa..f109f83 100644
+index 3fb3daa..bf88590 100644
 --- a/app/Http/Controllers/Api/ReservaController.php
 +++ b/app/Http/Controllers/Api/ReservaController.php
 @@ -196,10 +196,14 @@ public function cancelar(Request $request, Reserva $reserva): JsonResponse
@@ -28,7 +28,7 @@ index 3fb3daa..f109f83 100644
          }
  
          $ahora = Reglas::ahora();
-@@ -210,7 +214,7 @@ public function cancelar(Request $request, Reserva $reserva): JsonResponse
+@@ -210,15 +214,24 @@ public function cancelar(Request $request, Reserva $reserva): JsonResponse
                  $this->rechazar('reserva', 'La reserva ya comenzó y no se puede cancelar.');
              }
          } elseif (! Reglas::puedeCancelarCliente($inicio, $ahora)) {
@@ -36,7 +36,30 @@ index 3fb3daa..f109f83 100644
 +            $this->rechazar('reserva', 'No se puede cancelar con menos de 2 horas de anticipación');
          }
  
-         $reserva->update([
+-        $reserva->update([
+-            'estado' => 'cancelada',
+-            'cancelada_por' => $user->id,
+-            'motivo_cancelacion' => trim($data['motivo']),
+-            'cancelada_at' => now(),
+-        ]);
++        $actualizadas = $reserva->newQuery()
++            ->whereKey($reserva->getKey())
++            ->where('estado', 'confirmada')
++            ->update([
++                'estado' => 'cancelada',
++                'cancelada_por' => $user->id,
++                'motivo_cancelacion' => trim($data['motivo']),
++                'cancelada_at' => now(),
++            ]);
++
++        if ($actualizadas === 0) {
++            $this->rechazar('reserva', 'La reserva ya está cancelada');
++        }
++
++        $reserva->refresh();
+ 
+         return response()->json($reserva->load('cancha')->paraApi($user));
+     }
 diff --git a/app/Support/Reglas.php b/app/Support/Reglas.php
 index 1c7a4a2..624f20f 100644
 --- a/app/Support/Reglas.php
@@ -273,6 +296,17 @@ index 7c9dba9..bf00fee 100644
  
  ## Descripción funcional
  
+diff --git a/evidencia/HU-11/bdd-despues.txt b/evidencia/HU-11/bdd-despues.txt
+new file mode 100644
+index 0000000..1679b5a
+--- /dev/null
++++ b/evidencia/HU-11/bdd-despues.txt
+@@ -0,0 +1,5 @@
++...................................................
++
++7 scenarios (7 passed)
++51 steps (51 passed)
++0m 32.241s (0m 32.180s executing your code)
 diff --git a/evidencia/HU-11/bdd.txt b/evidencia/HU-11/bdd.txt
 new file mode 100644
 index 0000000..14166eb
@@ -286,17 +320,39 @@ index 0000000..14166eb
 +0m 32.710s (0m 32.644s executing your code)
 diff --git a/evidencia/HU-11/decision-humana.md b/evidencia/HU-11/decision-humana.md
 new file mode 100644
-index 0000000..47fbe61
+index 0000000..1818bc0
 --- /dev/null
 +++ b/evidencia/HU-11/decision-humana.md
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,30 @@
 +\# Decisión humana - HU-11 (16/12/2026)
 +
 +Omití el commit del agente desarrollador porque modificó features/reservas.feature,
 +
 +algo que sus límites prohíben. También editó documentos de docs/.
 +
-+Decisión final: PENDIENTE de revisar el diff.
++Decisión final: APRUEBO los cambios. Revisé el diff: el escenario solo agrega el
++
++motivo obligatorio pedido por el docente.
++
++
++
++\## Rechazo del agente de pruebas
++
++Veredicto: RECHAZADO porque no se midió la cobertura (umbral 70 %).
++
++Las 4 pruebas unitarias y los 7 escenarios BDD de HU-11 pasaron.
++
++Decisión: continúo la revisión con la cobertura como PENDIENTE. No cambio
++
++el umbral ni considero aprobada esta etapa.
++
++
++
++\## Corrección al agente de seguridad
++
++"Sin secretos" solo vale para lo que revisó. Las contraseñas antiguas
++
++siguen en el historial de Git (pendiente de limpiar).
 +
 diff --git a/evidencia/HU-11/desarrollador.md b/evidencia/HU-11/desarrollador.md
 new file mode 100644
@@ -710,7 +766,7 @@ index 0000000..b8b7e34
 +
 diff --git a/evidencia/HU-11/diff.txt b/evidencia/HU-11/diff.txt
 new file mode 100644
-index 0000000..76ac475
+index 0000000..58d414a
 --- /dev/null
 +++ b/evidencia/HU-11/diff.txt
 @@ -0,0 +1,697 @@
@@ -725,7 +781,7 @@ index 0000000..76ac475
 ++
 ++.env.bdd
 +diff --git a/app/Http/Controllers/Api/ReservaController.php b/app/Http/Controllers/Api/ReservaController.php
-+index 3fb3daa..f109f83 100644
++index 3fb3daa..bf88590 100644
 +--- a/app/Http/Controllers/Api/ReservaController.php
 ++++ b/app/Http/Controllers/Api/ReservaController.php
 +@@ -196,10 +196,14 @@ public function cancelar(Request $request, Reserva $reserva): JsonResponse
@@ -744,7 +800,7 @@ index 0000000..76ac475
 +         }
 + 
 +         $ahora = Reglas::ahora();
-+@@ -210,7 +214,7 @@ public function cancelar(Request $request, Reserva $reserva): JsonResponse
++@@ -210,15 +214,24 @@ public function cancelar(Request $request, Reserva $reserva): JsonResponse
 +                 $this->rechazar('reserva', 'La reserva ya comenzó y no se puede cancelar.');
 +             }
 +         } elseif (! Reglas::puedeCancelarCliente($inicio, $ahora)) {
@@ -752,7 +808,30 @@ index 0000000..76ac475
 ++            $this->rechazar('reserva', 'No se puede cancelar con menos de 2 horas de anticipación');
 +         }
 + 
-+         $reserva->update([
++-        $reserva->update([
++-            'estado' => 'cancelada',
++-            'cancelada_por' => $user->id,
++-            'motivo_cancelacion' => trim($data['motivo']),
++-            'cancelada_at' => now(),
++-        ]);
+++        $actualizadas = $reserva->newQuery()
+++            ->whereKey($reserva->getKey())
+++            ->where('estado', 'confirmada')
+++            ->update([
+++                'estado' => 'cancelada',
+++                'cancelada_por' => $user->id,
+++                'motivo_cancelacion' => trim($data['motivo']),
+++                'cancelada_at' => now(),
+++            ]);
+++
+++        if ($actualizadas === 0) {
+++            $this->rechazar('reserva', 'La reserva ya está cancelada');
+++        }
+++
+++        $reserva->refresh();
++ 
++         return response()->json($reserva->load('cancha')->paraApi($user));
++     }
 +diff --git a/app/Support/Reglas.php b/app/Support/Reglas.php
 +index 1c7a4a2..624f20f 100644
 +--- a/app/Support/Reglas.php
@@ -989,6 +1068,17 @@ index 0000000..76ac475
 + 
 + ## Descripción funcional
 + 
++diff --git a/evidencia/HU-11/bdd-despues.txt b/evidencia/HU-11/bdd-despues.txt
++new file mode 100644
++index 0000000..1679b5a
++--- /dev/null
+++++ b/evidencia/HU-11/bdd-despues.txt
++@@ -0,0 +1,5 @@
+++...................................................
+++
+++7 scenarios (7 passed)
+++51 steps (51 passed)
+++0m 32.241s (0m 32.180s executing your code)
 +diff --git a/evidencia/HU-11/bdd.txt b/evidencia/HU-11/bdd.txt
 +new file mode 100644
 +index 0000000..14166eb
@@ -1002,17 +1092,39 @@ index 0000000..76ac475
 ++0m 32.710s (0m 32.644s executing your code)
 +diff --git a/evidencia/HU-11/decision-humana.md b/evidencia/HU-11/decision-humana.md
 +new file mode 100644
-+index 0000000..47fbe61
++index 0000000..1818bc0
 +--- /dev/null
 ++++ b/evidencia/HU-11/decision-humana.md
-+@@ -0,0 +1,8 @@
++@@ -0,0 +1,30 @@
 ++\# Decisión humana - HU-11 (16/12/2026)
 ++
 ++Omití el commit del agente desarrollador porque modificó features/reservas.feature,
 ++
 ++algo que sus límites prohíben. También editó documentos de docs/.
 ++
-++Decisión final: PENDIENTE de revisar el diff.
+++Decisión final: APRUEBO los cambios. Revisé el diff: el escenario solo agrega el
+++
+++motivo obligatorio pedido por el docente.
+++
+++
+++
+++\## Rechazo del agente de pruebas
+++
+++Veredicto: RECHAZADO porque no se midió la cobertura (umbral 70 %).
+++
+++Las 4 pruebas unitarias y los 7 escenarios BDD de HU-11 pasaron.
+++
+++Decisión: continúo la revisión con la cobertura como PENDIENTE. No cambio
+++
+++el umbral ni considero aprobada esta etapa.
+++
+++
+++
+++\## Corrección al agente de seguridad
+++
+++"Sin secretos" solo vale para lo que revisó. Las contraseñas antiguas
+++
+++siguen en el historial de Git (pendiente de limpiar).
 ++
 +diff --git a/evidencia/HU-11/desarrollador.md b/evidencia/HU-11/desarrollador.md
 +new file mode 100644
@@ -1354,64 +1466,58 @@ index 0000000..76ac475
 ++
 ++
 ++
-++Ran terminal command: git --no-pager diff --check; php artisan test --testsuite=Unit
-++
-++
-++
-++Ran terminal command: git --no-pager status --short
-++
-++
-++
-++Detecté que una edición anterior dejó el aviso de RN-18 en la sección incorrecta del documento consolidado; voy a corregir esa ubicación antes del commit.
-++
-++
-++
-++Editar 
-++
-++
-++
-++Editar 
-++
-++
-++
-++Buscar `RN-18 — Auditoría y motivo obligatorio`
-++
-++
-++
-++Ran terminal command: git --no-pager diff --check; git --no-pager diff --stat
-++
-++
-++
-++Buscar `cancela una de ellas|sin indicar el motivo|indicando el motivo`
-++
-++
-++
-++Ran terminal command: git add app/Http/Controllers/Api/ReservaController.php docs/PRD.md docs/historias-usuario.md docs/historias-usuario/HU-11-cancelar-reserva.md docs/historias-usuario/HU-15-cancelar-una-reserva-como-administrador.md features/reservas.feature tests/Unit/ReglasCancelacionTest.php; git diff --cached --check; git diff --cached --stat; git -c core.pager=cat commit -m "HU-11: alinear cancelacion de reservas" -m "Co-authored-by: Copilot \[223556219+Copilot@users.noreply.github.com](mailto:223556219+Copilot@users.noreply.github.com)"
-++
-++Error en la ejecución de la herramienta con el código de salida 1
-++
-++
-++
-++La operación de commit fue denegada por la sesión; dejo los cambios preparados en el worktree y verifico el estado final sin modificar nada más.
-++
-++
-++
-++Ran terminal command: git --no-pager status --short; git --no-pager diff --stat
-++
-++
-++
-++Se corrigió HU-11:
-++
-++\- El motivo de cancelación ahora es obligatorio en código, documentación y escenarios BDD.
-++
-++\- Se alinearon los mensajes de plazo vencido y reserva ya cancelada.
-++
-++\- Se añadió cobertura unitaria para los límites de cancelación.
-++
-++
-++
-++Se confirmó que ni HU-11 ni los escenarios originales mencionaban el motiv
+++Ran terminal command: git --no-pager diff --check; php artisan test --testsui
 \ No newline at end of file
+diff --git a/evidencia/HU-11/pruebas.md b/evidencia/HU-11/pruebas.md
+new file mode 100644
+index 0000000..7cf6eaa
+--- /dev/null
++++ b/evidencia/HU-11/pruebas.md
+@@ -0,0 +1,14 @@
++La salida BDD en bdd.txt reporta 7 escenarios y 51 pasos aprobados.
++
++
++
++Ejecuté únicamente php artisan test --testsuite=Unit: 4 pruebas aprobadas. No ejecuté migraciones ni pruebas contra una base de datos. ReglasCancelacionTest.php cubre los límites de cancelación.
++
++
++
++VEREDICTO: RECHAZADO según el criterio de pruebas, porque la cobertura del 70 % no se midió; no ejecuté otro comando para respetar tu instrucción.
++
++
++
++
++
+diff --git a/evidencia/HU-11/seguridad.md b/evidencia/HU-11/seguridad.md
+new file mode 100644
+index 0000000..acc57b4
+--- /dev/null
++++ b/evidencia/HU-11/seguridad.md
+@@ -0,0 +1,24 @@
++Hallazgo	Severidad	Evidencia	Resultado
++
++Autorización correcta	Sin hallazgo	ReservaController.php usa auth:sanctum; clientes solo acceden a reservas propias y administradores a todas.	APROBADO
++
++Motivo obligatorio y validado	Sin hallazgo	Requiere texto de 3–255 caracteres, lo recorta y lo guarda en un campo explícito; no hay mass assignment inseguro.	APROBADO
++
++Condición de carrera al cancelar	Media	ReservaController.php verifica el estado, pero hace un update sin bloqueo ni actualización condicional. Dos solicitudes concurrentes podrían sobrescribir el autor o motivo original.	Hallazgo funcional
++
++Auditoría nullable en BD	Baja	Migración permite motivo\_cancelacion y cancelada\_por nulos. La API los exige, pero la base no garantiza RN-18 ante usos internos directos.	Hallazgo defensivo
++
++Secretos expuestos	Sin hallazgo	No se encontraron secretos.	APROBADO
++
++SAST/SCA/DAST	NO VERIFICADO	No existen reportes todavía.	Pendiente
++
++VEREDICTO: APROBADO
++
++
++
++No se encontraron hallazgos críticos, altos ni secretos. La condición de carrera media y el nullable defensivo deberían corregirse en una revisión posterior.
++
++
++
++
++
 diff --git a/features/preparar-env.mjs b/features/preparar-env.mjs
 new file mode 100644
 index 0000000..04fd0a0

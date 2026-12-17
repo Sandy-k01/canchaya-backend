@@ -28,3 +28,15 @@ el umbral ni considero aprobada esta etapa.
 
 siguen en el historial de Git (pendiente de limpiar).
 
+
+
+\## Rechazo del agente de calidad
+
+Rechazado por métricas sin medir (cobertura, duplicación, mantenibilidad,
+
+p95 y accesibilidad). Acepto el rechazo: HU-11 queda PENDIENTE de calidad
+
+y no la integro a main.
+
+
+
