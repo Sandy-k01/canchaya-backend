@@ -4,5 +4,27 @@ Omití el commit del agente desarrollador porque modificó features/reservas.fea
 
 algo que sus límites prohíben. También editó documentos de docs/.
 
-Decisión final: PENDIENTE de revisar el diff.
+Decisión final: APRUEBO los cambios. Revisé el diff: el escenario solo agrega el
+
+motivo obligatorio pedido por el docente.
+
+
+
+\## Rechazo del agente de pruebas
+
+Veredicto: RECHAZADO porque no se midió la cobertura (umbral 70 %).
+
+Las 4 pruebas unitarias y los 7 escenarios BDD de HU-11 pasaron.
+
+Decisión: continúo la revisión con la cobertura como PENDIENTE. No cambio
+
+el umbral ni considero aprobada esta etapa.
+
+
+
+\## Corrección al agente de seguridad
+
+"Sin secretos" solo vale para lo que revisó. Las contraseñas antiguas
+
+siguen en el historial de Git (pendiente de limpiar).
 
