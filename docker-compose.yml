@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: canchaya
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?define DB_PASSWORD}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      retries: 10
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      APP_KEY: ${APP_KEY:?define APP_KEY}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_DATABASE: canchaya
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
