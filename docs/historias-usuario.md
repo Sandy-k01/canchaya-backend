@@ -16,7 +16,7 @@ Documento consolidado de las 15 historias de usuario (formato *Como … quiero �
 | HU-08 | Consultar Disponibilidad | Cliente | RF-07 | Must | 5 | HU-02, HU-06, HU-07 | 5 | HU-005 |
 | HU-09 | Reservar Cancha | Cliente | RF-08 | Must | 8 | HU-02, HU-06, HU-08 | 10 | HU-006 |
 | HU-10 | Consultar Mis Reservas | Cliente | RF-09 | Should | 2 | HU-02, HU-09 | 3 | HU-007 |
-| HU-11 | Cancelar Reserva | Cliente | RF-10 | Must | 3 | HU-09, HU-10 | 4 | HU-008 |
+| HU-11 | Cancelar Reserva | Cliente | RF-10 | Must | 3 | HU-09, HU-10 | 5 | HU-008 |
 | HU-12 | Consultar Reservas del Día | Administrador | RF-11 | Should | 3 | HU-02, HU-09 | 4 | HU-009 |
 | HU-13 | Consultar Ocupación de Canchas | Administrador | RF-12 | Could | 5 | HU-06, HU-09 | 4 | Nueva |
 | HU-14 | Ver Detalle de una Cancha | Cliente | RF-06 | Should | 2 | HU-04, HU-06 | 2 | Nueva |
@@ -1357,9 +1357,12 @@ El cliente cancela hasta 2 horas antes del inicio (inclusive); el administrador,
 ### RN-14 — Reservas propias
 Un cliente solo ve y cancela sus propias reservas.
 
+### RN-18 — Auditoría y motivo obligatorio
+Toda cancelación registra quién canceló y el motivo. El motivo es obligatorio para clientes y administradores.
+
 ## Descripción funcional
 
-El cliente elige "Cancelar" en una reserva confirmada. El sistema valida que sea suya y que falten 2 horas o más para el inicio; entonces cambia su estado a cancelada y libera el horario.
+El cliente elige "Cancelar" en una reserva confirmada e indica el motivo. El sistema valida que sea suya, que el motivo esté presente y que falten 2 horas o más para el inicio; entonces cambia su estado a cancelada, registra quién canceló y el motivo, y libera el horario.
 
 ## Criterios de aceptación
 
@@ -1411,9 +1414,19 @@ El cliente elige "Cancelar" en una reserva confirmada. El sistema valida que sea
 
 **Entonces** la nueva reserva se acepta
 
+### CA-07 — Motivo obligatorio
+
+**Dado que** el cliente intenta cancelar una reserva
+
+**Cuando** no indica el motivo
+
+**Entonces** se rechaza la cancelación
+
+**Y** la reserva sigue confirmada
+
 ## Caso exitoso
 
-Entrada (faltan más de 2 horas para el inicio; cancela) → Validación de las reglas RN-10, RN-11, RN-14 → Procesamiento → Resultado: la reserva queda cancelada y el horario libre.
+Entrada (faltan más de 2 horas para el inicio; indica un motivo y cancela) → Validación de las reglas RN-10, RN-11, RN-14, RN-18 → Procesamiento → Resultado: la reserva queda cancelada con su motivo, se registra quién la canceló y el horario queda libre.
 
 ## Casos de error
 
@@ -1422,6 +1435,7 @@ Entrada (faltan más de 2 horas para el inicio; cancela) → Validación de las 
 | Plazo vencido | Rechazar | Mensaje de plazo | Estado de la reserva |
 | Reserva ajena | Denegar | 403/404 | Reserva |
 | Ya cancelada | Informar | Mensaje | Reserva |
+| Motivo vacío | Rechazar | Motivo obligatorio | Reserva |
 
 ## Integridad / no modificación
 
