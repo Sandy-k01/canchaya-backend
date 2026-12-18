@@ -33,3 +33,13 @@ Actualizan las filas marcadas arriba como pendientes.
 
 \- Pendiente: mantenibilidad (SonarCloud), accesibilidad y pruebas E2E.
 
+
+
+\## Accesibilidad (Lighthouse, 17/12/2026)
+
+\- Pantalla de inicio de sesión (escritorio): 100 puntos. Umbral: >= 90. Cumple.
+
+\- Alcance: solo esa pantalla y solo comprobaciones automáticas; faltan las otras páginas
+
+&#x20; y 10 revisiones manuales.
+
