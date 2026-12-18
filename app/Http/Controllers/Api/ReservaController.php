@@ -196,10 +196,14 @@ class ReservaController extends Controller
 
         $data = $request->validate([
             'motivo' => ['required', 'string', 'min:3', 'max:255'], // RN-18
+        ], [
+            'motivo.required' => 'El motivo es obligatorio',
+            'motivo.min' => 'El motivo debe tener al menos 3 caracteres',
+            'motivo.max' => 'El motivo no puede superar 255 caracteres',
         ]);
 
         if ($reserva->estado !== 'confirmada') {
-            $this->rechazar('reserva', 'Esta reserva ya estaba cancelada.');
+            $this->rechazar('reserva', 'La reserva ya está cancelada');
         }
 
         $ahora = Reglas::ahora();
@@ -210,15 +214,24 @@ class ReservaController extends Controller
                 $this->rechazar('reserva', 'La reserva ya comenzó y no se puede cancelar.');
             }
         } elseif (! Reglas::puedeCancelarCliente($inicio, $ahora)) {
-            $this->rechazar('reserva', 'Solo puedes cancelar hasta 2 horas antes del inicio.');
+            $this->rechazar('reserva', 'No se puede cancelar con menos de 2 horas de anticipación');
         }
 
-        $reserva->update([
-            'estado' => 'cancelada',
-            'cancelada_por' => $user->id,
-            'motivo_cancelacion' => trim($data['motivo']),
-            'cancelada_at' => now(),
-        ]);
+        $actualizadas = $reserva->newQuery()
+            ->whereKey($reserva->getKey())
+            ->where('estado', 'confirmada')
+            ->update([
+                'estado' => 'cancelada',
+                'cancelada_por' => $user->id,
+                'motivo_cancelacion' => trim($data['motivo']),
+                'cancelada_at' => now(),
+            ]);
+
+        if ($actualizadas === 0) {
+            $this->rechazar('reserva', 'La reserva ya está cancelada');
+        }
+
+        $reserva->refresh();
 
         return response()->json($reserva->load('cancha')->paraApi($user));
     }

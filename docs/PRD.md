@@ -98,7 +98,7 @@ Cada cancha tiene su horario por día de la semana. La última reserva debe term
 | RN-15 | Consistencia de horarios | No se puede cambiar el horario de un día si deja reservas confirmadas futuras fuera del nuevo horario. |
 | RN-16 | Usuario inactivo | Un usuario inactivo no puede iniciar sesión. |
 | RN-17 | Funciones del administrador | Solo el administrador gestiona canchas y horarios y ve las reservas de todos los clientes. |
-| RN-18 | Auditoría | Se registra qué administrador crea o modifica canchas y horarios (`created_by`, `updated_by`) y quién cancela una reserva, con su motivo opcional (`cancelada_por`, `motivo_cancelacion`). |
+| RN-18 | Auditoría | Se registra qué administrador crea o modifica canchas y horarios (`created_by`, `updated_by`) y quién cancela una reserva, con su motivo obligatorio (`cancelada_por`, `motivo_cancelacion`). |
 
 ## 7. Requisitos funcionales
 

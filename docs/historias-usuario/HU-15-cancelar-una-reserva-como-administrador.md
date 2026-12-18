@@ -44,7 +44,7 @@ El cliente cancela hasta 2 horas antes del inicio (inclusive); el administrador,
 Solo el administrador gestiona canchas y horarios y ve las reservas de todos los clientes.
 
 ### RN-18 — Auditoría
-Se registra qué administrador crea o modifica canchas y horarios (created_by, updated_by) y quién cancela una reserva, con su motivo opcional (cancelada_por, motivo_cancelacion).
+Se registra qué administrador crea o modifica canchas y horarios (created_by, updated_by) y quién cancela una reserva, con su motivo obligatorio (cancelada_por, motivo_cancelacion).
 
 ## Descripción funcional
 

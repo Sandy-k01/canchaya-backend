@@ -26,7 +26,10 @@ class Reglas
 
     public static function ahora(): DateTimeImmutable
     {
-        return new DateTimeImmutable('now', self::zona());
+        // Solo en el entorno de pruebas BDD se permite fijar el reloj
+        $fijo = function_exists('env') && env('APP_ENV') === 'bdd' ? env('CANCHAYA_AHORA') : null;
+
+        return new DateTimeImmutable($fijo ?: 'now', self::zona());
     }
 
     /** Hora (0-23) de un texto 'H:i' o 'H:i:s'. */

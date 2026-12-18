@@ -39,6 +39,12 @@ Conecta requisito → historia de usuario → entidades → escenarios BDD. La c
 | HU-14 Ver Detalle de una Cancha | RF-06 | canchas, deportes, horarios_cancha | `canchas.feature`: "Ver el detalle de una cancha con sus horarios"<br>`canchas.feature`: "Horario de cada cancha según el día" |
 | HU-15 Cancelar una Reserva como Administrador | RF-10 | reservas, users | `reservas.feature`: "El administrador cancela una reserva próxima y queda registrado"<br>`reservas.feature`: "El administrador no puede cancelar una reserva que ya comenzó" |
 
+## Evidencia de revisión
+
+| Requisito | Historia | Escenario BDD | Pruebas | Commit/PR | Revisión seguridad | Revisión calidad | Estado |
+|---|---|---|---|---|---|---|---|
+| RF-10 Cancelar reserva | HU-11 | 7/7 escenarios aprobados (`[bdd-despues.txt](../evidencia/HU-11/bdd-despues.txt)`) | RECHAZADAS: cobertura del 70 % y las métricas obligatorias no fueron medidas (`[pruebas.md](../evidencia/HU-11/pruebas.md)`) | PENDIENTE | APROBADA: hallazgo de condición de carrera corregido mediante actualización condicional por reserva y estado confirmado (`[seguridad.md](../evidencia/HU-11/seguridad.md)`) | RECHAZADAS: cobertura, duplicación, mantenibilidad, p95 y accesibilidad sin medir (`[calidad.md](../evidencia/HU-11/calidad.md)`) | PENDIENTE |
+
 ## Reglas de negocio cubiertas
 
 | Regla | Historias | Escenarios etiquetados |

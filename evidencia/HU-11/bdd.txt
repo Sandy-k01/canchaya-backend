@@ -1,0 +1,5 @@
+...................................................
+
+7 scenarios (7 passed)
+51 steps (51 passed)
+0m 32.710s (0m 32.644s executing your code)

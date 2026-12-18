@@ -166,7 +166,7 @@ Característica: Disponibilidad, reserva y cancelación de canchas
   @HU-11 @RF-10 @RN-11 @camino-feliz
   Esquema del escenario: Cancelar una reserva según la anticipación
     Dado que "Ana Quispe" tiene una reserva confirmada de "Tenis 1" hoy a las <inicio>
-    Cuando "Ana Quispe" cancela esa reserva
+    Cuando "Ana Quispe" cancela esa reserva indicando el motivo "Cambio de planes"
     Entonces el resultado es "<resultado>"
 
     Ejemplos:
@@ -178,20 +178,26 @@ Característica: Disponibilidad, reserva y cancelación de canchas
   @HU-11 @RF-10 @RN-14 @caso-error
   Escenario: Un cliente no puede cancelar la reserva de otro
     Dado que "Ana Quispe" tiene una reserva confirmada de "Tenis 1" mañana a las 10:00
-    Cuando "Luis Mamani" intenta cancelar la reserva de "Ana Quispe"
+    Cuando "Luis Mamani" intenta cancelar la reserva de "Ana Quispe" indicando el motivo "Cambio de planes"
     Entonces se le niega el acceso
     Y la reserva de "Ana Quispe" sigue confirmada
 
   @HU-11 @RF-10 @caso-error
   Escenario: No se puede cancelar una reserva ya cancelada
     Dado que "Diego Choque" tiene una reserva en estado "cancelada"
-    Cuando "Diego Choque" intenta cancelarla otra vez
+    Cuando "Diego Choque" intenta cancelarla otra vez indicando el motivo "Cambio de planes"
     Entonces ve el mensaje "La reserva ya está cancelada"
+
+  @HU-11 @RF-10 @RN-18 @caso-error
+  Escenario: El motivo de cancelación es obligatorio
+    Dado que "Ana Quispe" tiene una reserva confirmada de "Tenis 1" hoy a las 15:00
+    Cuando "Ana Quispe" intenta cancelarla sin indicar el motivo
+    Entonces ve el mensaje "El motivo es obligatorio"
 
   @HU-11 @RF-10 @RN-10 @caso-alternativo
   Escenario: Cancelar una reserva libera un cupo del límite de 3
     Dado que "Ana Quispe" tiene 3 reservas confirmadas futuras
-    Cuando "Ana Quispe" cancela una de ellas con más de 2 horas de anticipación
+    Cuando "Ana Quispe" cancela una de ellas con más de 2 horas de anticipación indicando el motivo "Cambio de planes"
     Y reserva "Tenis 2" el 2026-12-10 a las 10:00 por 1 hora
     Entonces la nueva reserva queda confirmada
 
