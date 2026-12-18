@@ -43,3 +43,17 @@ Actualizan las filas marcadas arriba como pendientes.
 
 &#x20; y 10 revisiones manuales.
 
+
+
+
+
+\## Prueba E2E (Playwright, 17/12/2026)
+
+\- Archivo: e2e/login.spec.js en el repositorio del frontend.
+
+\- Flujos: un cliente inicia sesión y una contraseña incorrecta no permite entrar.
+
+\- Resultado: 2 de 2 aprobadas (ejecución local contra backend y frontend).
+
+\- Alcance: solo el inicio de sesión; faltan los flujos de reservar y cancelar.
+
