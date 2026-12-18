@@ -31,7 +31,7 @@ Actualizan las filas marcadas arriba como pendientes.
 
 \- BDD de HU-11 y pruebas de integración: aprobadas.
 
-\- Pendiente: mantenibilidad (SonarCloud), accesibilidad y pruebas E2E.
+\- Pendiente: mantenibilidad (SonarCloud).
 
 
 
